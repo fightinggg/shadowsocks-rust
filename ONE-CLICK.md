@@ -46,6 +46,12 @@ make run-password FORCE_INSTALL=1 SS_RUST_VERSION=latest
 # 查看服务状态和日志
 make ss-status
 make ss-logs
+
+# 停止当前服务
+make stop
+
+# 查看全部可用命令
+make help
 ```
 
 ## 注意

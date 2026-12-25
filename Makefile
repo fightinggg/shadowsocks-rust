@@ -22,7 +22,7 @@ OPEN_FIREWALL ?= 1
 export PORT METHOD PASSWORD SERVICE_NAME SERVICE_USER CONFIG_DIR CONFIG_FILE BIN_DIR
 export SS_RUST_VERSION FORCE_INSTALL OPEN_FIREWALL
 
-.PHONY: all build install uninstall clean run-password ss-status ss-logs
+.PHONY: all build install uninstall clean run-password stop ss-status ss-logs help
 
 all: build
 
@@ -51,11 +51,33 @@ uninstall:
 run-password:
 	bash scripts/run-password.sh
 
+stop:
+	bash scripts/stop.sh
+
 ss-status:
 	@systemctl status "$(SERVICE_NAME)" --no-pager -l || true
 
 ss-logs:
 	@journalctl -u "$(SERVICE_NAME)" -n 100 --no-pager
+
+help:
+	@printf '%s\n' 'Shadowsocks Rust 常用命令:'
+	@printf '%s\n' '  make run-password PORT=8388             一键安装并启动密码认证 SS 服务（默认 8388）'
+	@printf '%s\n' '  make run-password PORT=8443 METHOD=chacha20-ietf-poly1305'
+	@printf '%s\n' '  make run-password PORT=8388 PASSWORD=xxx'
+	@printf '%s\n' '  make stop                               停止当前 SS 服务（systemd / nohup 自动识别）'
+	@printf '%s\n' '  make ss-status                          查看 systemd 服务状态'
+	@printf '%s\n' '  make ss-logs                            查看最近 100 行服务日志'
+	@printf '%s\n' '  make build [TARGET=release]             编译 shadowsocks-rust'
+	@printf '%s\n' '  make install [PREFIX=/usr/local/bin]    安装编译产物'
+	@printf '%s\n' '  make uninstall                          卸载编译产物'
+	@printf '%s\n' '  make clean                              清理编译缓存'
+	@printf '%s\n' '  make help                               查看本帮助'
+	@printf '\n%s\n' '常用变量:'
+	@printf '%s\n' '  PORT=8388  METHOD=aes-256-gcm  PASSWORD=xxx  SERVICE_NAME=shadowsocks-rust'
+	@printf '%s\n' '  SERVICE_USER=shadowsocks-rust  CONFIG_DIR=/etc/shadowsocks-rust'
+	@printf '%s\n' '  SS_RUST_VERSION=v1.25.0  FORCE_INSTALL=0  OPEN_FIREWALL=1'
+	@printf '\n%s\n' '示例: make run-password PORT=8388   /   make stop   /   make help'
 
 clean:
 	cargo clean
